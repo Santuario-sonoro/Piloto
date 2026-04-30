@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <base target="_top">
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Urbanist', sans-serif;
+      /* INTEGRACIÓN DE IMAGEN COMO LOGO DE FONDO */
+      background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
+                  url('https://i.imgur.com/9CprAIF.png');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .glass-container {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 40px;
+      padding: 50px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      animation: fadeIn 1s ease-out;
+    }
+
+    h1 {
+      font-weight: 300;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: #d4af37;
+      margin-bottom: 5px;
+      font-size: 1.8rem;
+    }
+
+    p {
+      color: #ccc;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 35px;
+    }
+
+    .input-field {
+      margin-bottom: 25px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-size: 0.65rem;
+      color: #d4af37;
+      text-transform: uppercase;
+      margin-left: 12px;
+      margin-bottom: 5px;
+      letter-spacing: 1px;
+    }
+
+    input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 15px;
+      border-radius: 15px;
+      color: white;
+      font-family: 'Urbanist', sans-serif;
+      box-sizing: border-box;
+      outline: none;
+      transition: 0.4s;
+    }
+
+    input:focus {
+      border-color: #d4af37;
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+    }
+
+    button {
+      width: 100%;
+      background: #d4af37;
+      color: black;
+      border: none;
+      padding: 18px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      letter-spacing: 2px;
+      transition: 0.3s;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #f1c40f;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+
+    #response {
+      margin-top: 25px;
+      padding: 15px;
+      border-radius: 15px;
+      display: none;
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid #d4af37;
+      color: #d4af37;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="glass-container">
+  <h1>SANTUARIO</h1>
+  <p>Experiencia Sonora</p>
+  
+  <form id="reservaForm">
+    <div class="input-field">
+      <label>Nombre del Participante</label>
+      <input type="text" id="nombre" required>
+    </div>
+
+    <div class="input-field">
+      <label>Fecha Seleccionada</label>
+      <input type="date" id="fecha" required>
+    </div>
+
+    <div class="input-field">
+      <label>Teléfono Celular</label>
+      <input type="tel" id="celular" required placeholder="+00 000 0000000">
+    </div>
+
+    <div class="input-field">
+      <label>Correo Electrónico</label>
+      <input type="email" id="correo" required>
+    </div>
+
+    <button type="submit" id="submitBtn">CONFIRMAR RESERVA</button>
+  </form>
+
+  <div id="response"></div>
+</div>
+
+<script>
+  const form = document.getElementById('reservaForm');
+  const btn = document.getElementById('submitBtn');
+  const responseDiv = document.getElementById('response');
+
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    btn.disabled = true;
+    btn.innerText = "PROCESANDO REGISTRO...";
+
+    const datos = {
+      nombre: document.getElementById('nombre').value,
+      fecha: document.getElementById('fecha').value,
+      celular: document.getElementById('celular').value,
+      correo: document.getElementById('correo').value
+    };
+
+    google.script.run
+      .withSuccessHandler((res) => {
+        responseDiv.innerText = res; // Muestra "Solicitud en gestión"
+        responseDiv.style.display = "block";
+        form.reset();
+        btn.disabled = false;
+        btn.innerText = "CONFIRMAR RESERVA";
+      })
+      .registrarReserva(datos);
+  };
+</script>
+
+</body>
+</html>
